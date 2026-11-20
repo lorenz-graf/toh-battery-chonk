@@ -1,0 +1,5 @@
+# private working log (decisions, orders, open questions)
+STATUS.md
+# Blender backup files
+*.blend1
+*.blend[0-9]
