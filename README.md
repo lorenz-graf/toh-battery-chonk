@@ -23,3 +23,9 @@ Early design stage: only a rough layout model so far, nothing printed or built.
 - `renders/`: pictures of the model
 
 Sizes of the boards, cells and connectors are measured by caliper; phone thickness, wall thickness and some heights are still guesses.
+
+## License and credits
+
+BSD-3-Clause, see [LICENSE](LICENSE): use, modify and redistribute freely (also commercially), keep the copyright notice, and don't use the authors' names to promote derived products. The back cover and camera bump in `model/` are derived from Jolla's toh-designs (github.com/sailfishos/toh-designs, BSD-3-Clause). Designed with the help of Claude.
+
+**Untested design: use at your own risk.** Lithium cells can catch fire if they are overcharged, shorted or damaged.
