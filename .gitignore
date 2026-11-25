@@ -3,3 +3,5 @@ STATUS.md
 # Blender backup files
 *.blend1
 *.blend[0-9]
+# photo/video originals and reference images
+media/raw/
