@@ -9,7 +9,7 @@
 #   z = up from the phone's back surface (z = 0).
 # Measured (caliper, STATUS.md): width 74.2, bottom edge -> camera bump 117.2, right edge -> camera bump 50.3,
 # right edge -> flash 42, bump level -> top edge 40. Length 157.0 from Jolla's drawing.
-# TOH back cover + camera bump: the cTOH-M frame and bump (model/toh-frame.stl, model/toh-bump.stl, exported by
+# TOH back cover + camera bump: the cTOH-M frame and bump (reference/toh-frame.stl, reference/toh-bump.stl, exported by
 #   scripts/export_toh_parts.py in Jolla's frame: X = -37 + u, Y = -78.8 + v, inside = +Z, outside face Z = -3.0).
 #   Here: x = 37 - X (+0.1 to centre on 74.2), y = Y + 78.8, z = -1.6 - Z (= rotate 180 deg about Y, then move).
 # GUESSED (not measured): phone thickness, shell walls,
@@ -103,7 +103,7 @@ for i, (u, v) in enumerate([(19.80, 8.45), (19.80 - 1.45, 5.55), (19.80 - 2.9, 8
 
 # --- TOH back cover (cTOH-M frame) + its camera bump, from the dev TOH's source models ---
 def import_toh(fname, name, m):
-    bpy.ops.wm.stl_import(filepath=os.path.join(OUT, "model", fname))
+    bpy.ops.wm.stl_import(filepath=os.path.join(OUT, "reference", fname))
     ob = bpy.context.selected_objects[0]
     ob.name = name
     ob.rotation_euler = (0, math.pi, 0)

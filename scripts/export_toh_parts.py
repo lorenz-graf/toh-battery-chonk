@@ -20,4 +20,4 @@ for name, out in (("Optional_Frame-Final1-no sanding.step", "toh-frame.stl"),
     b = shape.BoundBox
     print(out, "solids", len(sol), "u %.1f..%.1f v %.1f..%.1f Z %.2f..%.2f" % (
         b.XMin + 37, b.XMax + 37, b.YMin + 78.8, b.YMax + 78.8, b.ZMin, b.ZMax))
-    MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.05, AngularDeflection=0.2).write(os.path.join(HERE, "model", out))
+    MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.05, AngularDeflection=0.2).write(os.path.join(HERE, "reference", out))
