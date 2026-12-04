@@ -26,7 +26,7 @@ The cells (Molicel INR18650-M35A) take at most 1.7 A of charge current each, so 
 - `chonk-layout.blend`: the layout model (Blender). This is the current version
 - `scripts/make_layout.py`: built the first version of the model headless; later changes were made in Blender directly
 - `scripts/export_toh_parts.py` + `reference/`: the cTOH-M back cover and camera bump (layout references, not print parts) (from Jolla's toh-designs repo, github.com/sailfishos/toh-designs, BSD-3-Clause) exported in phone coordinates
-- `scripts/make_case.py` + `model/chonk-shell.stl`, `model/chonk-cover.stl` (STEP files in `model/step/`): the case, a shell printed roof down and screwed onto a cTOH-M cover (6 × M2 × 5 countersunk into heat-set inserts). The shell includes the flat camera plate (the stock camera bump is not needed), closed USB-C and XT30 openings and a button behind a flexible tongue in the side wall. Untested
+- `scripts/make_case.py` + `model/chonk-shell.stl`, `model/chonk-cover.stl` (STEP files in `model/step/`): the case, a shell printed roof down and screwed onto a cTOH-M cover (6 × M2 × 5 countersunk into heat-set inserts; one rib on each long side's inner wall is removed, as it didn't fit the phone). The shell includes the flat camera plate (the stock camera bump is not needed), closed USB-C and XT30 openings and a button behind a flexible tongue in the side wall. Untested
 - `renders/`: pictures of the model, plus the weld plan (`weld-plan.png`) and BMS wiring plan (`bms-wiring.png`), drawn by `scripts/make_weld_plan.py` and `scripts/make_bms_wiring.py`
 
 Sizes of the boards, cells and connectors are measured by caliper; phone thickness, wall thickness and some heights are still guesses.
