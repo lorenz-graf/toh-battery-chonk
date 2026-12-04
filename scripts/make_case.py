@@ -120,7 +120,8 @@ def one(s):
     return s
 
 # --- cover (model frame) and its layout copy ---
-cover_m = one(Part.read(src("Optional_Frame-Final1-no sanding.step")).transformGeometry(CTOHM))
+import sys; sys.path.insert(0, os.path.join(REPO, "..", "toh-devkit", "scripts")); import ctohm_base as B
+cover_m = B.frame()   # the TOH DevKit's cleaned-up cTOH-M frame: ring recess and clip slots filled, side-wall ribs removed
 cover_l = cover_m.copy(); cover_l.transformShape(M2L)
 wires = cover_l.slice(V(0, 0, 1), 0.05)
 outline = max(wires, key=lambda w: Part.Face(w).Area)
@@ -262,30 +263,10 @@ for so in shell.Solids:
     b = so.BoundBox; print("  shell solid %.1f mm3: x %.1f-%.1f y %.1f-%.1f z %.1f-%.1f" % (so.Volume, b.XMin, b.XMax, b.YMin, b.YMax, b.ZMin, b.ZMax))
 print("shell: solids %d, valid %s, volume %.0f mm3 (~%.0f g ASA)" % (len(shell.Solids), shell.isValid(), shell.Volume, shell.Volume * 1.07e-3))
 
-# --- cover: countersinks, filled magnet ring, pocket under the contact board's wire pads, frame ribs removed ---
-# cTOH-M ribs that don't fit the phone (user, 2026-12-04: cut off by hand on every print): one on each long side's
-# inner wall, 0.5 inward, 2.25 long, from the plate to 0.3 above the rim. Replaced by the plain wall next to them
-# (same as ../toh-devkit/scripts/make_wide_bump.py). (wall u range, rib v range, v where the copied plain wall starts)
-RIBS = (((71.9, 74.5), (136.6, 139.15), 131.0), ((-0.5, 2.1), (134.6, 137.15), 129.5))
-def remove_ribs(c, z0=-1.3, z1=3.0):
-    rbox = lambda u0, u1, v0, v1: Part.makeBox(u1 - u0, v1 - v0, z1 - z0, App.Vector(-37.0 + u0, -78.8 + v0, z0))
-    for (ru0, ru1), (rv0, rv1), src_v in RIBS:
-        n = rv1 - rv0
-        plain = c.common(rbox(ru0, ru1, src_v, src_v + n))
-        mid = c.common(rbox(ru0, ru1, src_v + n / 2, src_v + n / 2 + 0.01))
-        assert abs(plain.Volume - mid.Volume * n / 0.01) < 1e-3, "copied wall isn't uniform"
-        plain.translate(App.Vector(0, rv0 - src_v, 0))
-        c = c.cut(rbox(ru0, ru1, rv0, rv1)).fuse(plain)
-    c = c.removeSplitter()
-    assert c.isValid() and len(c.Solids) == 1, (c.isValid(), len(c.Solids))
-    return c
+# --- cover: countersinks, pocket under the contact board's wire pads, wire channel (on the DevKit's base frame) ---
 P = lambda u, v, Z: V(-37.0 + u, -78.8 + v, Z)
 INNER = -1.6
-RING_C, RING_R, RING_Z = (37.05, 78.6), (21.85, 28.65), -2.3
-c = P(RING_C[0], RING_C[1], RING_Z - 0.05)
-ring = Part.makeCylinder(RING_R[1] + 0.05, INNER - RING_Z + 0.05, c).cut(Part.makeCylinder(RING_R[0] - 0.05, INNER - RING_Z + 0.05, c))
-cover = cover_m.fuse(ring).removeSplitter()   # without removeSplitter the mesh has a seam along the ring (not solid)
-cover = remove_ribs(cover)
+cover = cover_m.copy()
 pocket = Part.makeBox(9.0, 5.0, 2.0, P(25.0, 9.5, -2.7))                                  # as the Qi cover: u 25-34, v 9.5-14.5
 cover = cover.cut(pocket)
 # wire channel copied from the TOH DevKit cover (../toh-devkit/scripts/make_wide_bump.py: u 25.25-31.75, 1.0 deep in
