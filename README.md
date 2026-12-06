@@ -13,6 +13,9 @@ Early build stage: the cell pack is welded, the BMS and the USB-C board are wire
 - **Cells:** 6 lying crosswise below the camera bump, 3S2P; BMS flat on the bottom cells; Qi coil on top of the upper cells
 - **Board corner** (right of the flash): IP2368 with the Qi transmitter board stacked above it; the IP2368's USB-C in the right edge; XT30 solar input on top, opening in the top edge
 - **Camera and flash:** the case slopes down toward the camera; around the cameras it is a flat plate level with the usual camera bump (camera windows and a flash opening built in). The main camera should stay clear; the ultra-wide will probably still see the case edge, and the board corner next to the flash may shade part of the flash (expectations, not tested)
+- **Phone switch:** a lever microswitch set into the cover, pressed by the phone's back while the chonk is clipped on. Only then does the step-down for TOH pin 1 get power, so nothing should drain the pack while it is off the phone
+- **Level button:** a button behind a flexible tongue in the side wall powers an RP2040-Zero through its own step-down; it is meant to show the pack level on its RGB LED through a window in the top (purple > 75 %, green, orange, red < 25 %, blinking red < 10 %). The firmware isn't written yet
+- **Solar fuse:** a bare 5 A glass fuse standing between the cells and the board corner
 - **Solar box** (separate, in the panel cable): MPPT board with its cooling fins out through the floor, barrel jack input, short output cable with an XT30 plug
 
 ## Charging: one port at a time
@@ -26,8 +29,8 @@ The cells (Molicel INR18650-M35A) take at most 1.7 A of charge current each, so 
 - `chonk-layout.blend`: the layout model (Blender). This is the current version
 - `scripts/make_layout.py`: built the first version of the model headless; later changes were made in Blender directly
 - `scripts/export_toh_parts.py` + `reference/`: the cTOH-M back cover and camera bump (layout references, not print parts) (from Jolla's toh-designs repo, github.com/sailfishos/toh-designs, BSD-3-Clause) exported in phone coordinates
-- `scripts/make_case.py` + `model/chonk-shell.stl`, `model/chonk-cover.stl` (STEP files in `model/step/`): the case, a shell printed roof down and screwed onto a cTOH-M cover (6 × M2 × 5 countersunk into heat-set inserts; one rib on each long side's inner wall is removed, as it didn't fit the phone). The shell includes the flat camera plate (the stock camera bump is not needed), closed USB-C and XT30 openings and a button behind a flexible tongue in the side wall. Untested
-- `renders/`: pictures of the model, plus the weld plan (`weld-plan.png`) and BMS wiring plan (`bms-wiring.png`), drawn by `scripts/make_weld_plan.py` and `scripts/make_bms_wiring.py`
+- `scripts/make_case.py` + `model/chonk-shell.stl`, `model/chonk-cover.stl` (STEP files in `model/step/`): the case, a shell printed roof down and screwed onto a cTOH-M cover (6 × M2 × 5 countersunk into heat-set inserts; one rib on each long side's inner wall is removed, as it didn't fit the phone). The shell includes the flat camera plate (the stock camera bump is not needed), closed USB-C and XT30 openings and a button behind a flexible tongue in the side wall; the cover holds the phone switch and the wire exit from the contact board. Untested
+- `renders/`: pictures of the model, plus the weld plan (`weld-plan.png`) and BMS wiring plan (`bms-wiring.png`), drawn by `scripts/make_weld_plan.py` and `scripts/make_bms_wiring.py`, and the phone switch's measuring sheet (`measure-switch.png`, `scripts/measure_switch.py`)
 
 Sizes of the boards, cells and connectors are measured by caliper; phone thickness, wall thickness and some heights are still guesses.
 

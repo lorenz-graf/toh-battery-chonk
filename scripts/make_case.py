@@ -276,7 +276,21 @@ CHANNEL_U, CHANNEL_D, CHANNEL_V1 = (25.25, 33.25), 1.0, 117.5
 EXIT_V0 = 113.0
 ch = Part.makeBox(CHANNEL_U[1] - CHANNEL_U[0], CHANNEL_V1 - 13.5, CHANNEL_D + 1.0, P(CHANNEL_U[0], 13.5, INNER - CHANNEL_D))
 ch = ch.makeFillet(0.5, [e for e in ch.Edges if abs(e.tangentAt(e.FirstParameter).z) > 0.99])
-cover = cover.cut(ch).cut(Part.makeBox(CHANNEL_U[1] - CHANNEL_U[0], CHANNEL_V1 - EXIT_V0, 3.0, P(CHANNEL_U[0], EXIT_V0, -3.0 - 1.0)))
+# the standing solar fuse (layout x 41.9-47.9) stands over the channel's end, so the wires turn right in a widened end of
+# the channel (2026-12-06) and leave through an exit between fuse and presence switch, layout x 48.2-54.0, reaching under
+# cell 6's curve (y 110); the 16 AWG feeds pass over the switch (z > 7) into the IP2368 / Qi board layer, not here
+EXIT_X, EXIT_Y = (48.2, 51.95), (107.0, 118.5)   # 0.8 wall to the lever slot (printable; the lever tip at x 53.1 must not lie over the wires); y from under cell 6's curve to just before the IP2368
+WIDEN_V0 = 100.0
+wide = Part.makeBox(CHANNEL_U[0] - (74.1 - EXIT_X[1]) + 0.5, CHANNEL_V1 - WIDEN_V0, CHANNEL_D + 1.0, P(74.1 - EXIT_X[1], WIDEN_V0, INNER - CHANNEL_D))
+cover = cover.cut(ch).cut(wide).cut(Part.makeBox(EXIT_X[1] - EXIT_X[0], EXIT_Y[1] - EXIT_Y[0], 3.0, P(74.1 - EXIT_X[1], EXIT_Y[0], -3.0 - 1.0)))
+# phone-presence switch (endstop microswitch 12.8 x 6.9 x 6.5, lever toward the phone; measured, user 2026-12-06): in the
+# gap cell 6 / IP2368 against the right pillar, set into the plate nearly flush: body top 0.6 from the phone's back (= the
+# lever wire's thickness, assumed <= 0.6), so the phone presses the lever flat into its slot (closes below ~1.6, 4.5 out
+# released). Hinge at the right end, lever tip toward -x (the countersink of the pillar screw is at x 68.05+)
+SW_X, SW_Y, SW_TOP = (54.2, 67.2), (111.5, 118.6), 0.3   # body top = lever thickness 0.3 (user, 2026-12-06)          # layout, incl. 0.1 play
+LEVER_X, LEVER_Y = (52.75, 66.45), (112.85, 117.25)   # lever 13.0 long from its hinge 1.0 in from the body's right end (user, 2026-12-06): x 53.1-66.1, + 0.35 play   # lever 3.7 wide (user, 2026-12-06), centred on the body (assumed), + 0.35 play each side
+cover = cover.cut(Part.makeBox(SW_X[1] - SW_X[0], SW_Y[1] - SW_Y[0], 2.0, P(74.1 - SW_X[1], SW_Y[0], -(SW_TOP + 2.0) - 1.6)))   # layout z = -model z - 1.6: recess layout z 1.0-3.0
+cover = cover.cut(Part.makeBox(LEVER_X[1] - LEVER_X[0], LEVER_Y[1] - LEVER_Y[0], 4.0, P(74.1 - LEVER_X[1], LEVER_Y[0], -5.0)))
 for sc in SCREWS:
     x, y = screw_xy(sc)
     u = 74.1 - x
@@ -287,15 +301,29 @@ cover = one(cover)
 print("cover: solids %d, valid %s" % (len(cover.Solids), cover.isValid()))
 
 # --- checks (layout coords) ---
-# solar fuse (bare 5 x 20 glass, soldered leads + heat shrink, ~6 dia x 23 incl. joints) lies along x over cell 6's top
-# and the gap to the board stack, clear of the bridge pillars (y >= 112.4) so its leads can leave straight
-FUSE_C, FUSE_R, FUSE_X = (109.0, 21.5), 3.0, (42.5, 65.5)
-fuse = Part.makeCylinder(FUSE_R, FUSE_X[1] - FUSE_X[0], V(FUSE_X[0], FUSE_C[0], FUSE_C[1]), V(1, 0, 0))
+# solar fuse (bare 5 x 20 glass, soldered leads + heat shrink, ~6 dia x 23 incl. joints) STANDS in the gap cell 6 /
+# IP2368 (user, 2026-12-06), left of the presence switch, clear of the left bridge pillar; bottom lead to the IP2368's
+# BAT+, top lead at XT30 height
+FUSE_C, FUSE_R, FUSE_Z = (44.9, 115.3), 3.0, (PLATE, PLATE + 23.0)
+fuse = Part.makeCylinder(FUSE_R, FUSE_Z[1] - FUSE_Z[0], V(FUSE_C[0], FUSE_C[1], FUSE_Z[0]))
 cell6 = Part.makeCylinder(R + PLAY, 64, V(5.0, cell_y(5), CELL_Z), V(1, 0, 0))
-print("CHECK fuse x %.1f-%.1f at y %.1f z %.1f (dia %.0f) vs shell %.3f, cell 6 (+play) %.3f mm3; gap to the pillars %.2f, top z %.1f" %
-      (FUSE_X[0], FUSE_X[1], FUSE_C[0], FUSE_C[1], 2 * FUSE_R, fuse.common(shell).Volume, fuse.common(cell6).Volume, 115.0 - PILLAR_R - (FUSE_C[0] + FUSE_R), FUSE_C[1] + FUSE_R))
+swb = box(SW_X[0] + 0.1, SW_X[1] - 0.1, SW_Y[0] + 0.1, SW_Y[1] - 0.1, SW_TOP, SW_TOP + 6.5)
+ipb0 = box(IP_X[0], IP_X[1], IP_Y[0], IP_Y[1], IP_Z0, IP_Z0 + 1.6)
+qib0 = box(QI[0], QI[1], QI[2], QI[3], QI_TOP - 1.6, QI_TOP)
+print("CHECK fuse standing at (%.1f, %.1f) dia %.0f z %.1f-%.1f vs shell %.3f, cell 6 (+play) %.3f, IP2368 %.3f, Qi board %.3f, switch %.3f mm3; "
+      "gap to the left pillar %.2f, to the switch %.2f, to the IP2368 board %.2f, roof inside %.1f" %
+      (FUSE_C[0], FUSE_C[1], 2 * FUSE_R, FUSE_Z[0], FUSE_Z[1], fuse.common(shell).Volume, fuse.common(cell6).Volume, fuse.common(ipb0).Volume,
+       fuse.common(qib0).Volume, fuse.common(swb).Volume, math.hypot(FUSE_C[0] - 39.0, FUSE_C[1] - 115.0) - PILLAR_R - FUSE_R,
+       SW_X[0] + 0.1 - FUSE_C[0] - FUSE_R, IP_Y[0] - FUSE_C[1] - FUSE_R, ROOF_IN))
+print("CHECK presence switch body x %.1f-%.1f y %.1f-%.1f z %.1f-%.1f vs shell %.3f, cell 6 (+play) %.3f, IP2368 %.3f mm3" %
+      (SW_X[0] + 0.1, SW_X[1] - 0.1, SW_Y[0] + 0.1, SW_Y[1] - 0.1, SW_TOP, SW_TOP + 6.5, swb.common(shell).Volume, swb.common(cell6).Volume, swb.common(ipb0).Volume))
+ex2 = [V(x, y, z) for x in (EXIT_X[0] + 0.3, EXIT_X[1] - 0.3) for y in (113.0, EXIT_Y[1] - 0.5) for z in (1.6, 5.0, 10.0)]
+print("CHECK new wire exit x %.1f-%.1f y %.1f-%.1f: %d of %d points above it inside the shell, %d inside the fuse, %d inside the switch, %d inside cell 6 (want 0)" %
+      (EXIT_X[0], EXIT_X[1], EXIT_Y[0], EXIT_Y[1], sum(shell.isInside(p, 0.01, False) for p in ex2), len(ex2), sum(fuse.isInside(p, 0.01, False) for p in ex2),
+       sum(swb.isInside(p, 0.01, False) for p in ex2), sum(cell6.isInside(p, 0.01, False) for p in ex2)))
+print("CHECK switch vs right pillar: gap %.2f; lever slot end x %.2f vs pillar countersink x %.2f; wire exit / channel widening end x %.2f vs lever slot start x %.2f, switch recess x %.2f" % (70.0 - PILLAR_R - SW_X[1], LEVER_X[1], 70.0 - 1.95, EXIT_X[1], LEVER_X[0], SW_X[0]))
 ex = [V(74.1 - u, v, z) for u in (CHANNEL_U[0] + 0.5, sum(CHANNEL_U) / 2, CHANNEL_U[1] - 0.5) for v in (EXIT_V0 + 0.5, CHANNEL_V1 - 0.5) for z in (1.6, 5.0, 10.0)]
-print("CHECK wire exit slot -> shell interior: %d of %d points above the slot inside the shell (want 0); channel x %.2f-%.2f" %
+print("CHECK channel end (old exit, now closed under the fuse) -> shell interior: %d of %d points inside the shell (want 0); channel x %.2f-%.2f" %
       (sum(shell.isInside(p, 0.01, False) for p in ex), len(ex), 74.1 - CHANNEL_U[1], 74.1 - CHANNEL_U[0]))
 # step-downs (Hailege, 2: 9 V for pin 1, 5 V for the RP2040 via the button): 20 x 11 x 4 (measured, user); they lie on
 # the cells beside the Qi coil (VHB on Kapton), one each side, clear of the BMS (y <= 43.5)
@@ -306,6 +334,9 @@ for i, (x0, x1, y0, y1) in enumerate(SD):
     print("CHECK step-down %d x %.1f-%.1f y %.1f-%.1f z %.1f-%.1f vs shell %.3f, coil %.3f mm3" %
           (i + 1, x0, x1, y0, y1, sd.BoundBox.ZMin, sd.BoundBox.ZMax, sd.common(shell).Volume, sd.common(coil_c).Volume))
 cov_chk = cover.copy(); cov_chk.transformShape(M2L)
+print("CHECK presence switch body vs cover %.3f mm3, fuse vs cover %.3f mm3; plate left under the switch's lever side: %s, lever slot open: %s" %
+      (swb.common(cov_chk).Volume, fuse.common(cov_chk).Volume, cov_chk.isInside(V(sum(SW_X) / 2, SW_Y[0] + 1.0, SW_TOP / 2), 0.01, False),
+       not cov_chk.isInside(V(sum(LEVER_X) / 2, sum(LEVER_Y) / 2, 0.5), 0.01, False)))
 print("CHECK overlap shell/cover %.3f mm3" % shell.common(cov_chk).Volume)
 pack = box(CAV_X[0] + 0.5, CAV_X[1] - 0.5, PACK_Y0, PACK_Y0 + STACK, PLATE, PLATE + 2 * R)
 cells = Part.makeCompound([Part.makeCylinder(R, 64, V(5.0, cell_y(i), CELL_Z), V(1, 0, 0)) for i in range(6)])
