@@ -50,7 +50,6 @@ base = box(*O).cut(box(IN_X[0], IN_X[1], IN_Y[0], IN_Y[1], FLOOR_TOP, 40))
 base = base.cut(box(WIN[0], WIN[1], WIN[2], WIN[3], -1, FLOOR_TOP + 1))
 for x, y in PILLARS:
     base = base.fuse(Part.makeCylinder(PILLAR_R, LID_IN - FLOOR_TOP + 0.01, V(x, y, FLOOR_TOP - 0.01)).common(box(*O)))
-    base = base.cut(Part.makeCylinder(INSERT_D / 2, INSERT_L + (SCREW_L - LID) - INSERT_L + 1.0, V(x, y, LID_IN - (SCREW_L - LID) - 0.6)))
 # barrel jack cradle, snug (0.15 per side) to the user's measurements (STATUS.md, 2026-11-20): 34.6 long; from the
 # front: 11.6 round dia 10 (incl. the metal tip), 10 square taper 10 -> 14, 9 square 14 x 14, 4 at 10.1 wide (screws
 # on top, flush; height taken as 14). The jack's outline is cut into a block that fills the chamber up to the lid,
@@ -75,6 +74,8 @@ SNUG = 0.15
 blocks = [box(x0, x1, BOARD[3] + SNUG, IN_Y[1] + 0.01, FLOOR_TOP - 0.01, BOARD[5] - 0.1) for x0, x1 in ((133.0, 137.0), (157.0, 161.0), (181.0, 185.0))]
 blocks += [box(IN_X[0] - 0.01 + 10.0, BOARD[0] - SNUG, y0, y1, FLOOR_TOP - 0.01, BOARD[5] - 0.1) for y0, y1 in ((21.0, 27.5), (50.0, 56.5))]
 base = base.fuse(blocks)
+for x, y in PILLARS:   # insert holes last, so the jack cradle and the blocks can't fill them
+    base = base.cut(Part.makeCylinder(INSERT_D / 2, INSERT_L + (SCREW_L - LID) - INSERT_L + 1.0, V(x, y, LID_IN - (SCREW_L - LID) - 0.6)))
 JACK_TOP = FLOOR_TOP + 14.0
 for y, z in OUT_WIRES:
     base = base.cut(Part.makeCylinder(1.7, WALL + 2, V(O[0] - 1, y, z), V(1, 0, 0)))
