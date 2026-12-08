@@ -1,5 +1,5 @@
 # Chonk battery: rough layout model (phone, TOH plate, 6 cells 3S2P, BMS, IP2368, Qi board + coil).
-# Run from the "chonk battery" folder:  blender -b --python scripts/make_layout.py
+# Run from the project folder (toh-battery-chonk):  blender -b --python scripts/make_layout.py
 # Writes chonk-layout.blend and renders/layout-*.png.
 # NOTE: this only built the FIRST version. Later changes were made live in Blender (MCP), so chonk-layout.blend
 # is the source of truth now; running this script again would overwrite it with the old layout.
@@ -17,7 +17,7 @@
 import bpy, math, os
 
 OUT = os.getcwd()
-assert os.path.exists(os.path.join(OUT, "STATUS.md")), "run from the 'chonk battery' folder"
+assert os.path.exists(os.path.join(OUT, "STATUS.md")), "run from the project folder (toh-battery-chonk)"
 
 W, L = 74.2, 157.0            # phone
 PHONE_T = 9.0                 # guessed

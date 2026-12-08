@@ -3,11 +3,11 @@
 # X = -37 + u, Y = -78.8 + v (u from the right edge, v from the bottom edge, seen from behind),
 # inside of the cover = +Z, plate inner surface Z = -1.6, outside Z = -3.0.
 # The bump STEP is assumed to share the frame's source coordinates (it is a separate print part of the same design).
-# Run from the "chonk battery" folder: freecadcmd -c "exec(open('scripts/export_toh_parts.py').read())"
+# Run from the project folder (toh-battery-chonk): freecadcmd -c "exec(open('scripts/export_toh_parts.py').read())"
 import Part, MeshPart, FreeCAD as App
 import os
 HERE = os.getcwd()
-assert os.path.exists(os.path.join(HERE, "STATUS.md")), "run from the 'chonk battery' folder"
+assert os.path.exists(os.path.join(HERE, "STATUS.md")), "run from the project folder (toh-battery-chonk)"
 SRC = os.environ.get("TOH_DESIGNS", os.path.join(HERE, "..", "3d", "og jolla stuff"))
 M = App.Matrix(-1, 0, 0, -0.23,  0, 0, -1, -78.65,  0, -1, 0, 0,  0, 0, 0, 1)
 for name, out in (("Optional_Frame-Final1-no sanding.step", "toh-frame.stl"),
