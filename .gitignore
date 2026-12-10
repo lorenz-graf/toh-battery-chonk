@@ -5,3 +5,5 @@ STATUS.md
 *.blend[0-9]
 # photo/video originals and reference images
 media/raw/
+# build output (firmware)
+build/
