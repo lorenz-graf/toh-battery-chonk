@@ -177,20 +177,28 @@ void setup1() {
 void loop1() {}
 
 void loop() {
-  static float pack = 0;
+  static float pack = 0, last = 0;
+  static bool settled = false;
   static uint32_t nextMeas = 0, nextPrint = 0;
   uint32_t now = millis();
   bool btn = digitalRead(PIN_BTN);
   if ((int32_t)(now - nextMeas) >= 0) {
-    nextMeas = now + 100;
     float v = readPack();
-    // smoothed, but a reading far from the smoothed value is taken directly: GP27 starts near 0 V at every power-on
-    // (the unpowered RP2040 pulls it down) and is still settling at the first reading, so smoothing alone took ~2 s
-    pack = (pack == 0 || fabsf(v - pack) > 0.3f) ? v : pack + (v - pack) * 0.2f;
+    if (!settled) {
+      // GP27 starts near 0 V at every power-on (the unpowered RP2040 pulls it down) and charges for ~0.1 s: until two
+      // readings 10 ms apart agree (or 300 ms have passed) there is no valid value (register 0 mV, LED dark)
+      nextMeas = now + 10;
+      if ((last != 0 && fabsf(v - last) < 0.03f) || now > 300) { settled = true; pack = v; }
+      last = v;
+    } else {
+      nextMeas = now + 100;
+      // smoothed, but a reading far from the smoothed value (load step) is taken directly
+      pack = (fabsf(v - pack) > 0.3f) ? v : pack + (v - pack) * 0.2f;
+    }
   }
   int pct = percentOf(pack);
   live = (uint32_t)(pack * 1000.0f + 0.5f) | (uint32_t)pct << 16 | (uint32_t)(btn ? 1 : 0) << 24;
-  if (btn) showLevel(pct, now);
+  if (btn && settled) showLevel(pct, now);
   else setLed(0, 0, 0);
   if (Serial && (int32_t)(now - nextPrint) >= 0) {   // only when a PC has the USB serial port open
     nextPrint = now + 500;
