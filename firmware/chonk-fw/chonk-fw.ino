@@ -48,7 +48,7 @@ const uint8_t REG_LIVE_END = 0x09, REG_BOOT = 0xF0, BOOT_MAGIC = 0xB0;
 
 // Pack divider 1 MOhm / 330 kOhm, ADC reference = the Zero's 3.3 V. CAL corrects resistor and reference tolerance:
 // measure the pack with a multimeter, compare with "pack" on USB serial, set CAL = multimeter / serial value.
-const float DIVIDER = (1000.0f + 330.0f) / 330.0f, VREF = 3.3f, CAL = 1.000f;
+const float DIVIDER = (1000.0f + 330.0f) / 330.0f, VREF = 3.3f, CAL = 0.9745f;   // 12.27 V multimeter / 12.591 V read (2026-12-15)
 
 // Rest voltage per cell -> % (generic Li-ion NMC curve; the Molicel M35A is NMC). Pack = 3 groups in series.
 const float CELL_V[] = {3.27f, 3.61f, 3.69f, 3.71f, 3.73f, 3.75f, 3.77f, 3.79f, 3.80f, 3.82f, 3.84f,
@@ -184,7 +184,9 @@ void loop() {
   if ((int32_t)(now - nextMeas) >= 0) {
     nextMeas = now + 100;
     float v = readPack();
-    pack = (pack == 0) ? v : pack + (v - pack) * 0.2f;   // first reading direct, then smoothed
+    // smoothed, but a reading far from the smoothed value is taken directly: GP27 starts near 0 V at every power-on
+    // (the unpowered RP2040 pulls it down) and is still settling at the first reading, so smoothing alone took ~2 s
+    pack = (pack == 0 || fabsf(v - pack) > 0.3f) ? v : pack + (v - pack) * 0.2f;
   }
   int pct = percentOf(pack);
   live = (uint32_t)(pack * 1000.0f + 0.5f) | (uint32_t)pct << 16 | (uint32_t)(btn ? 1 : 0) << 24;
