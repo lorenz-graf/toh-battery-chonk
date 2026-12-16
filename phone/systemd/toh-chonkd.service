@@ -1,0 +1,11 @@
+[Unit]
+Description=TOH Battery Chonk pack reader
+After=dbus.socket
+Requires=dbus.socket
+
+[Service]
+# started and stopped by symbiosis (user-unit: in toh-chonk.yaml), no [Install] section
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/dbus/user_bus_socket
+ExecStart=/usr/libexec/toh-chonk/toh-chonkd
+Restart=always
+RestartSec=5

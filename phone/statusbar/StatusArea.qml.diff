@@ -1,0 +1,14 @@
+--- a/usr/share/lipstick-jolla-home-qt5/statusarea/StatusArea.qml
++++ b/usr/share/lipstick-jolla-home-qt5/statusarea/StatusArea.qml
+@@ -124,6 +124,11 @@
+                     usbModeSelector.preparingMode != ""
+             }
+ 
++            ChonkStatusIndicator {
++                anchors.verticalCenter: parent.verticalCenter
++                color: statusArea.color
++            }
++
+             /*
+              * Pulled status-bar clock.
+              *

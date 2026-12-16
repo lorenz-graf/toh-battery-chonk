@@ -1,0 +1,12 @@
+{
+  "name": "toh-chonk-statusbar",
+  "display_name": "Chonk in status bar",
+  "description": "Shows the TOH Battery Chonk's pack level next to the battery in the status bar while the chonk is attached. Part of the toh-chonk package.",
+  "category": "homescreen",
+  "author": "lorenz-graf",
+  "discussion": "",
+  "donations": "",
+  "sources": "https://github.com/lorenz-graf/toh-battery-chonk",
+  "version": "@VERSION@",
+  "compatible": ["5.2.0.22"]
+}
