@@ -96,15 +96,15 @@ RP_X = (LED_XY[0] + 9.0 - 23.5, LED_XY[0] + 9.0)
 RP_Y = (LED_XY[1] - 9.0, LED_XY[1] + 9.0)
 # screws: M2 x 5 countersunk from the phone side into heat-set inserts (user has M2 x 5 and inserts "M2*2*3.5",
 # read as 2 long, 3.5 OD). M2 x 5: 1.2 head in the 1.4 plate, tip at z 5.0. Too long for bosses next to the end cells
-# (the tip would reach into cell 1/6), so the 4 cell-area screws sit in two RIBS in the V-groove between cells 1/2
-# and 5/6 at plate level (wall to wall, under the nickel strips), the other 2 in pillars in the bridge zone.
+# (the tip would reach into cell 1/6), so only the 2 pillars in the bridge zone hold screws. The 2 screw ribs that
+# used to sit in the V-groove between cells 1/2 and 5/6 are gone (2026-12-16): the welded, wired pack can't pass them
+# when it goes in from the open side (on the first print they had to be cut off).
 INSERT_D, INSERT_L = 3.3, 2.0  # hole for the 3.5 OD insert, pressed in from the shell's open (cover) side
 SCREW_TIP = 5.0                # layout z of the M2 x 5 tip
-RIB_GROOVES = (0, 4)           # rib between cells 1/2 and 5/6
+RIB_GROOVES = ()               # no screw ribs (they blocked the pack)
 RIB_TOP_H = 5.0                # rib height above the plate (between the strips)
 STRIP_Z = 5.3                  # nickel strips start at ~z 5.55: rib ends stay below this
-SCREWS = [(15.0, 0, "rib"), (59.0, 0, "rib"), (15.0, 4, "rib"), (59.0, 4, "rib"),
-          (39.0, 115.0, "pillar"), (70.0, 115.0, "pillar")]   # pillars merge into the side walls (tangent = non-manifold mesh)
+SCREWS = [(39.0, 115.0, "pillar"), (70.0, 115.0, "pillar")]   # pillars merge into the side walls (tangent = non-manifold mesh)
 PILLAR_R = 2.6
 def screw_xy(sc): return (sc[0], (cell_y(sc[1]) + cell_y(sc[1] + 1)) / 2) if sc[2] == "rib" else (sc[0], sc[1])
 
@@ -341,6 +341,13 @@ print("CHECK overlap shell/cover %.3f mm3" % shell.common(cov_chk).Volume)
 pack = box(CAV_X[0] + 0.5, CAV_X[1] - 0.5, PACK_Y0, PACK_Y0 + STACK, PLATE, PLATE + 2 * R)
 cells = Part.makeCompound([Part.makeCylinder(R, 64, V(5.0, cell_y(i), CELL_Z), V(1, 0, 0)) for i in range(6)])
 print("CHECK cells vs shell %.3f mm3" % cells.common(shell).Volume)
+# each cell swept in from the open side (its circle extruded down to below the shell) plus the BMS block above cells 1-3
+sweep = Part.makeCompound([Part.makeCylinder(R, 64, V(5.0, cell_y(i), CELL_Z), V(1, 0, 0)).fuse(box(5.0, 69.0, cell_y(i) - R, cell_y(i) + R, -20, CELL_Z))
+                           for i in range(6)] + [box(6.6, 67.6, 2.5, 43.5, -20, PLATE + 2 * R + 1.2 + 5.0)])
+hit = sweep.common(shell)
+print("CHECK pack + BMS swept in from the open side vs shell %.3f mm3 (want 0)" % hit.Volume)
+for so in hit.Solids:
+    b = so.BoundBox; print("  sweep hit %.2f mm3: x %.1f-%.1f y %.1f-%.1f z %.1f-%.1f" % (so.Volume, b.XMin, b.XMax, b.YMin, b.YMax, b.ZMin, b.ZMax))
 bms = box(6.6, 67.6, 2.5, 43.5, PLATE + 2 * R + 1.2, PLATE + 2 * R + 1.2 + 5.0)
 print("CHECK BMS (incl. cables) vs shell %.3f mm3" % bms.common(shell).Volume)
 coil = Part.makeCylinder(25.0, 2.3, V(COIL_C[0], COIL_C[1], ROOF_IN + COIL_POCKET - 2.3))
