@@ -96,12 +96,11 @@ RP_X = (LED_XY[0] + 9.0 - 23.5, LED_XY[0] + 9.0)
 RP_Y = (LED_XY[1] - 9.0, LED_XY[1] + 9.0)
 # screws: M2 x 5 countersunk from the phone side into heat-set inserts (user has M2 x 5 and inserts "M2*2*3.5",
 # read as 2 long, 3.5 OD). M2 x 5: 1.2 head in the 1.4 plate, tip at z 5.0. Too long for bosses next to the end cells
-# (the tip would reach into cell 1/6), so only the 2 pillars in the bridge zone hold screws. The 2 screw ribs that
-# used to sit in the V-groove between cells 1/2 and 5/6 are gone (2026-12-16): the welded, wired pack can't pass them
-# when it goes in from the open side (on the first print they had to be cut off).
+# (the tip would reach into cell 1/6), so only the 2 pillars in the bridge zone hold screws, which keeps the path
+# clear for the welded, wired pack going in from the open side.
 INSERT_D, INSERT_L = 3.3, 2.0  # hole for the 3.5 OD insert, pressed in from the shell's open (cover) side
 SCREW_TIP = 5.0                # layout z of the M2 x 5 tip
-RIB_GROOVES = ()               # no screw ribs (they blocked the pack)
+RIB_GROOVES = ()               # no screw ribs: the pack goes in from the open side
 RIB_TOP_H = 5.0                # rib height above the plate (between the strips)
 STRIP_Z = 5.3                  # nickel strips start at ~z 5.55: rib ends stay below this
 SCREWS = [(39.0, 115.0, "pillar"), (70.0, 115.0, "pillar")]   # pillars merge into the side walls (tangent = non-manifold mesh)
