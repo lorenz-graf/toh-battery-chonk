@@ -5,7 +5,7 @@ An 18650 battery pack for the back of the Jolla Phone (2026): 6 cells as 3S2P (~
 Built and tested on the phone: the pack charges over USB-C (a full charge stops at 12.54 V with all three cell groups at 4.18 V), it charges the phone over USB-C PD, and with the case closed it charges the phone through the TOH's power input pin (pin 1), with no cable. The phone recognises it as **TOH Battery Chonk**, can read the pack voltage over I²C, and a button on the side shows the pack level on an RGB LED. Not tested yet: the Qi pad, the solar box in the sun, and the phone app.
 
 > [!WARNING]
-> **Don't build this yet.** The 9 V on the TOH power input pin (pin 1) might not be as safe or as consistent as the Jolla docs state (5–9 V). Please wait until the 9 V input on that pin is cleared up. The chonk's step-down for pin 1 is set to 8.9 V, close to the top of that range.
+> **Don't build this yet.** The 9 V on the TOH power input pin (pin 1) might not be as safe or as consistent as the Jolla docs state (5–9 V). Please wait until the 9 V input on that pin is cleared up. The chonk's step-down for pin 1 is set to 8.9 V, close to the top of that range. It also took me weeks to build and get right, so it takes a bit of a masochist to replicate it anyway.
 
 ## Charging the phone through pin 1
 
